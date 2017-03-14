@@ -1,16 +1,25 @@
 Welcome to the jawsdays2017 wiki!
 
+# このリポジトリで提供されているファイル
+このリポジトリにあるデータはWordPressのコアファイルが入っていません。  
+インスタンス起動時に最新版がインストールされることと、運用中にアップデートが提供される場合があるからです。  
+そのため、サイト公開に必要なテーマとプラグインしか含まれていません。  
+以下の説明を元にgitとの連携やWordPressの設定を適宜行ってください。
+
+# gitとの連携
+EC2（AMIMOTO）起動後、WordPressのインストールまで終わったらgitを使えるように設定しておく。
+
 # 設定
 ## パーマリンク設定
-/archives/%post_id%  
+/archives/%post_id%/  
 ↑  
-永代供養対策
+永代供養対策  
+最後にスラッシュ入れておかないとS3に書き出した時ちょっと大変。
 
 ## ディスカッション設定
 
 ### 投稿のデフォルト設定
 全部チェック外す
-
 
 # テーマ
 JAWS DAYS
@@ -102,3 +111,45 @@ Google Maps APIキー を入れておく
 ### Yoast SEO
 
 設定をエクスポートできるので、永代供養前に書きだしておく
+
+# 永代供養
+更新終了後、バックアップ作成の上、StaticPressプラグインをインストール・有効化し、静的ファイルに書き出します。
+
+## DBとアップロードメディアの書き出し
+SSHでEC2インスタンスにログイン後、WordPressのあるディレクトリまで移動後、以下のコマンドでユーザーディレクトリに書き出し。
+```
+# DB
+$ wp db export ~/jawsdays2017.sql
+Success: Exported to '/home/ec2-user/jawsdays2017.sql'.
+#メディア
+$ tar -zcvf ~/jawsdays2017uploads.tar.gz wp-content/uploads/
+```
+取得したファイルはバックログの該当プロジェクトのファイルにアップロードしておいてください。
+
+## StaticPressによる書き出し
+https://wordpress.org/plugins/staticpress/
+
+### プラグインのインストール
+```
+$ wp plugin install staticpress --activate
+Installing StaticPress (0.4.5)
+https://downloads.wordpress.org/plugin/staticpress.0.4.5.zip からインストールパッケージをダウンロードしています…
+パッケージを展開しています…
+プラグインをインストールしています…
+プラグインのインストールが完了しました。
+Activating 'staticpress'...
+Success: Plugin 'staticpress' activated.
+```
+
+### 書き出し（再構築）
+1. ダッシュボード＞StaticPress＞StaticPress設定　で以下を設定し保存
+    * 静的サイト URL：`http://jawsdays2017.jaws-ug.jp/`
+    * 出力先ディレクトリ (ドキュメントルート)：`/home/ec2-user/static/`（これは任意のディレクトリでOK）
+2. ダッシュボード＞StaticPress　で再構築を実行
+3. 完了したらローカルにダウンロードするなどしてデッドリンクやソースに問題ないか確認
+
+### S3へのアップロードとDNSの書き換え
+S3に jawsdays2017.jaws-ug.jp バケットを作成し、書き出したファイル一式をアップロードしパブリックDNSでアクセスし一通り確認。  
+問題なければDNSで jawsdays2017.jaws-ug.jp の SNAMEを S3のパブリックドメインに変更。  
+おおよその環境でS3を見るようになったらEC2インスタンスのスナップショットを作成後、インスタンスを停止してください。  
+ターミネートは時期をみてでOKです。
