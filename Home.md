@@ -150,6 +150,6 @@ Success: Plugin 'staticpress' activated.
 
 ### S3へのアップロードとDNSの書き換え
 S3に jawsdays2017.jaws-ug.jp バケットを作成し、書き出したファイル一式をアップロードしパブリックDNSでアクセスし一通り確認。  
-問題なければDNSで jawsdays2017.jaws-ug.jp の SNAMEを S3のパブリックドメインに変更。  
+問題なければDNSで jawsdays2017.jaws-ug.jp の CNAMEを S3のパブリックドメインに変更。  
 おおよその環境でS3を見るようになったらEC2インスタンスのスナップショットを作成後、インスタンスを停止してください。  
 ターミネートは時期をみてでOKです。
